@@ -117,16 +117,9 @@ export default function send (req: IncomingMessage, res: ServerResponse, code: n
                 });
 
             }
-            else if (Buffer.isBuffer(formattedContent)) {
+            else { // if (Buffer.isBuffer(formattedContent)) {
 
                 res.end(formattedContent, (): void => {
-                    resolve();
-                });
-
-            }
-            else {
-
-                res.end((): void => {
                     resolve();
                 });
 
