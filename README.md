@@ -16,7 +16,7 @@ An abstract parent plugin for node-pluginsmanager
 ## Installation
 
 ```bash
-$ npm install node-pluginsmanager-plugin
+$ bun add node-pluginsmanager-plugin
 ```
 
 ## Features
@@ -44,8 +44,8 @@ $ npm install node-pluginsmanager-plugin
 ```bash
 $ git clone git://github.com/Psychopoulet/node-pluginsmanager-plugin.git
 $ cd ./node-pluginsmanager-plugin
-$ npm install
-$ npm run-script tests
+$ bun install
+$ bun run tests
 ```
 
 ## License

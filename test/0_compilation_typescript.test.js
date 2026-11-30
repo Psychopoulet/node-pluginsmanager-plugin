@@ -6,10 +6,6 @@
     const { lstat } = require("node:fs");
     const { join } = require("node:path");
 
-// consts
-
-    const MAX_TIMEOUT = 10000;
-
 // tests
 
 describe("compilation typescript", () => {
@@ -50,7 +46,7 @@ describe("compilation typescript", () => {
         return new Promise((resolve, reject) => {
 
             const args = [
-                "npx tsc",
+                "bunx tsc",
                 compilationSource,
                 "--target es6",
                 "--module commonjs",
@@ -68,12 +64,12 @@ describe("compilation typescript", () => {
 
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
     it("should exec compiled typescript file", (done) => {
 
         const args = [
-            "node",
+            "bun",
             compilationTarget
         ];
 
@@ -88,6 +84,6 @@ describe("compilation typescript", () => {
             return err ? done(err) : done();
         });
 
-    }).timeout(MAX_TIMEOUT);
+    });
 
 });
