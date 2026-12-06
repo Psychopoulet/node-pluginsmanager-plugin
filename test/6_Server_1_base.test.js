@@ -19,7 +19,7 @@ describe("Server", () => {
 
     let descriptor = null;
 
-    before(() => {
+    beforeAll(() => {
 
         return readJSONFile.default(join(__dirname, "utils", "DescriptorUser", "Descriptor.json")).then((data) => {
             descriptor = data;

@@ -64,7 +64,7 @@ describe("Orchestrator / websockets", () => {
 
         const orchestrator = new LocalOrchestrator(HERITED_OPTIONS);
 
-        before(() => {
+        beforeAll(() => {
 
             return orchestrator.load().then(() => {
                 return orchestrator.init();
@@ -77,7 +77,7 @@ describe("Orchestrator / websockets", () => {
 
         });
 
-        after(() => {
+        afterAll(() => {
 
             return orchestrator.release().then(() => {
                 return orchestrator.destroy();
@@ -120,7 +120,7 @@ describe("Orchestrator / websockets", () => {
 
             const orchestrator = new LocalOrchestrator(HERITED_OPTIONS);
 
-            before(() => {
+            beforeAll(() => {
 
                 return orchestrator.load().then(() => {
                     return orchestrator.init();
@@ -139,7 +139,7 @@ describe("Orchestrator / websockets", () => {
 
             });
 
-            after(() => {
+            afterAll(() => {
 
                 return Promise.resolve().then(() => {
 
@@ -172,7 +172,7 @@ describe("Orchestrator / websockets", () => {
 
             const orchestrator = new LocalOrchestrator(HERITED_OPTIONS);
 
-            before(() => {
+            beforeAll(() => {
 
                 runningServer = new WebSocketServer({
                     port
@@ -186,7 +186,7 @@ describe("Orchestrator / websockets", () => {
 
             });
 
-            after(() => {
+            afterAll(() => {
 
                 return Promise.resolve().then(() => {
 

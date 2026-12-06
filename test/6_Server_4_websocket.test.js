@@ -50,7 +50,7 @@ describe("Server / websockets", () => {
 
     describe("ws", () => {
 
-        before(() => {
+        beforeAll(() => {
 
             return server.init().then(() => {
 
@@ -68,7 +68,7 @@ describe("Server / websockets", () => {
 
         });
 
-        after(() => {
+        afterAll(() => {
 
             return server.release().then(() => {
 
@@ -120,7 +120,7 @@ describe("Server / websockets", () => {
 
         const httpServer = createServer();
 
-        before(() => {
+        beforeAll(() => {
 
             return server.init().then(() => {
 
@@ -134,7 +134,7 @@ describe("Server / websockets", () => {
 
         });
 
-        after(() => {
+        afterAll(() => {
 
             return server.release().then(() => {
 

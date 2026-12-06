@@ -41,7 +41,7 @@ describe("Orchestrator / checkDescriptor / url", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
         return orchestrator.destroy();
     });
 

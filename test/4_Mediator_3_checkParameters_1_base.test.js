@@ -23,11 +23,11 @@ describe("Mediator / checkParameters", () => {
             "descriptor": DESCRIPTOR_ONLY_URL
         });
 
-        before(() => {
+        beforeAll(() => {
             return mediator.init();
         });
 
-        after(() => {
+        afterAll(() => {
             return mediator.release();
         });
 
@@ -108,11 +108,11 @@ describe("Mediator / checkParameters", () => {
             "descriptor": DESCRIPTOR_ONLY_URL
         });
 
-        before(() => {
+        beforeAll(() => {
             return mediator.init();
         });
 
-        after(() => {
+        afterAll(() => {
             return mediator.release();
         });
 
@@ -482,11 +482,11 @@ describe("Mediator / checkParameters", () => {
             "descriptor": require(join(__dirname, "utils", "DescriptorUser", "Descriptor.json"))
         });
 
-        before(() => {
+        beforeAll(() => {
             return mediator.init();
         });
 
-        after(() => {
+        afterAll(() => {
             return mediator.release();
         });
 
@@ -543,11 +543,11 @@ describe("Mediator / checkParameters", () => {
             "descriptor": DESCRIPTOR_ONLY_URL
         });
 
-        before(() => {
+        beforeAll(() => {
             return mediator.init();
         });
 
-        after(() => {
+        afterAll(() => {
             return mediator.release();
         });
 

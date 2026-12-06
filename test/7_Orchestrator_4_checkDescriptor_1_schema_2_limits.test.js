@@ -41,7 +41,7 @@ describe("Orchestrator / checkDescriptor / schema / limits", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
         return orchestrator.destroy();
     });
 

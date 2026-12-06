@@ -21,11 +21,11 @@ describe("Mediator / checkParameters / number", () => {
         "descriptor": DESCRIPTOR
     });
 
-    before(() => {
+    beforeAll(() => {
         return mediator.init();
     });
 
-    after(() => {
+    afterAll(() => {
         return mediator.release();
     });
 

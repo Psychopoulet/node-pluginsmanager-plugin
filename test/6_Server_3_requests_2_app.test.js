@@ -20,7 +20,7 @@ describe("Server / requests / app", () => {
     let runningServer = null;
     const server = new HeritedServer();
 
-    before(() => {
+    beforeAll(() => {
 
         server.disableCheckParameters().disableCheckResponse();
 
@@ -54,7 +54,7 @@ describe("Server / requests / app", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return server.release().then(() => {
 

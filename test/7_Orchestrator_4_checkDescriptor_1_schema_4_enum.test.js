@@ -41,7 +41,7 @@ describe("Orchestrator / checkDescriptor / schema / enum", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
         return orchestrator.destroy();
     });
 

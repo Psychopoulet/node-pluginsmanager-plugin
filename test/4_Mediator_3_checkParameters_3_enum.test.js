@@ -21,11 +21,11 @@ describe("Mediator / checkParameters / enum", () => {
         "descriptor": DESCRIPTOR
     });
 
-    before(() => {
+    beforeAll(() => {
         return mediator.init();
     });
 
-    after(() => {
+    afterAll(() => {
         return mediator.release();
     });
 
