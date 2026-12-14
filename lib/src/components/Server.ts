@@ -131,7 +131,7 @@ export default class Server<T extends tEventMap<T> = iEventsMinimal> extends Med
 
     // protected
 
-        protected _getServerType (): "NO_SERVER" | "WEBSOCKET" | "SOCKETIO" | "UNKNOWN" {
+        protected _getServerType (): "NO_SERVER" | "WEBSOCKET" | "SOCKETIO" | "KAFKA" | "REDIS" | "UNKNOWN" {
             return getServerTypeFromServer(this._socketServer);
         }
 
