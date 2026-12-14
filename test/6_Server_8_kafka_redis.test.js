@@ -4,10 +4,16 @@
     const { strictEqual } = require("node:assert");
     const { join } = require("node:path");
 
+    // externals
+    const { Kafka } = require("kafkajs");
+    const { createClient } = require("redis");
+
     // locals
     const LocalServer = require(join(__dirname, "utils", "Server", "LocalServer.js"));
 
 // const
+
+    (process, 0).env.KAFKAJS_NO_PARTITIONER_WARNING = "1";
 
     const DESCRIPTOR = {
         "openapi": "3.0.2",
@@ -80,6 +86,104 @@
 
     }
 
+    function _kafkaProducer (called) {
+
+        const producer = new Kafka({
+            "clientId": "node-pluginsmanager-plugin-test",
+            "brokers": [ "localhost:9092" ]
+        }).producer();
+
+        producer.connect = () => {
+            called.connect += 1;
+            return Promise.resolve();
+        };
+
+        producer.send = (payload) => {
+            called.send.push(payload);
+            return Promise.resolve([]);
+        };
+
+        return producer;
+
+    }
+
+    function _redisClient (called) {
+
+        const client = createClient({
+            "url": "redis://localhost:6379"
+        });
+
+        client.connect = () => {
+            called.connect += 1;
+            return Promise.resolve();
+        };
+
+        client.publish = (channel, message) => {
+            called.publish.push({
+                channel,
+                message
+            });
+            return Promise.resolve(0);
+        };
+
+        return client;
+
+    }
+
+    function _assertKafkaPush (called) {
+
+        strictEqual(called.connect, 0, "connect was called");
+        strictEqual(called.send.length, 2, "send count is not as expected");
+
+        const [ broadcast, targeted ] = called.send;
+
+        strictEqual(broadcast.topic, "message", "push topic is not as expected");
+        strictEqual(broadcast.messages.length, 1, "push messages count is not as expected");
+        strictEqual(typeof broadcast.messages[0].key, "undefined", "push must not set a key");
+
+        const broadcastMessage = JSON.parse(broadcast.messages[0].value);
+
+        strictEqual(broadcastMessage.plugin, "plugin", "push plugin is not as expected");
+        strictEqual(broadcastMessage.command, "ping", "push command is not as expected");
+        strictEqual(broadcastMessage.data, "pong", "push data is not as expected");
+
+        strictEqual(targeted.topic, "message", "pushClient topic is not as expected");
+        strictEqual(targeted.messages.length, 1, "pushClient messages count is not as expected");
+        strictEqual(targeted.messages[0].key, "client-1", "pushClient key is not as expected");
+
+        const targetedMessage = JSON.parse(targeted.messages[0].value);
+
+        strictEqual(targetedMessage.plugin, "plugin", "pushClient plugin is not as expected");
+        strictEqual(targetedMessage.command, "ping", "pushClient command is not as expected");
+        strictEqual(targetedMessage.data, "pong", "pushClient data is not as expected");
+
+    }
+
+    function _assertRedisPush (called) {
+
+        strictEqual(called.connect, 0, "connect was called");
+        strictEqual(called.publish.length, 2, "publish count is not as expected");
+
+        const [ broadcast, targeted ] = called.publish;
+
+        strictEqual(broadcast.channel, "message", "push channel is not as expected");
+
+        const broadcastMessage = JSON.parse(broadcast.message);
+
+        strictEqual(broadcastMessage.plugin, "plugin", "push plugin is not as expected");
+        strictEqual(broadcastMessage.command, "ping", "push command is not as expected");
+        strictEqual(broadcastMessage.data, "pong", "push data is not as expected");
+
+        strictEqual(targeted.channel, "client-1", "pushClient channel is not as expected");
+
+        const targetedMessage = JSON.parse(targeted.message);
+
+        strictEqual(targetedMessage.plugin, "plugin", "pushClient plugin is not as expected");
+        strictEqual(targetedMessage.command, "ping", "pushClient command is not as expected");
+        strictEqual(targetedMessage.data, "pong", "pushClient data is not as expected");
+
+    }
+
 // tests
 
 describe("Server / kafka redis", () => {
@@ -96,32 +200,7 @@ describe("Server / kafka redis", () => {
         server.pushClient("client-1", "ping", "pong", false);
 
         return _wait().then(() => {
-
-            strictEqual(called.connect, 0, "connect was called");
-            strictEqual(called.send.length, 2, "send count is not as expected");
-
-            const [ broadcast, targeted ] = called.send;
-
-            strictEqual(broadcast.topic, "message", "push topic is not as expected");
-            strictEqual(broadcast.messages.length, 1, "push messages count is not as expected");
-            strictEqual(typeof broadcast.messages[0].key, "undefined", "push must not set a key");
-
-            const broadcastMessage = JSON.parse(broadcast.messages[0].value);
-
-            strictEqual(broadcastMessage.plugin, "plugin", "push plugin is not as expected");
-            strictEqual(broadcastMessage.command, "ping", "push command is not as expected");
-            strictEqual(broadcastMessage.data, "pong", "push data is not as expected");
-
-            strictEqual(targeted.topic, "message", "pushClient topic is not as expected");
-            strictEqual(targeted.messages.length, 1, "pushClient messages count is not as expected");
-            strictEqual(targeted.messages[0].key, "client-1", "pushClient key is not as expected");
-
-            const targetedMessage = JSON.parse(targeted.messages[0].value);
-
-            strictEqual(targetedMessage.plugin, "plugin", "pushClient plugin is not as expected");
-            strictEqual(targetedMessage.command, "ping", "pushClient command is not as expected");
-            strictEqual(targetedMessage.data, "pong", "pushClient data is not as expected");
-
+            _assertKafkaPush(called);
         });
 
     });
@@ -138,28 +217,41 @@ describe("Server / kafka redis", () => {
         server.pushClient("client-1", "ping", "pong", false);
 
         return _wait().then(() => {
+            _assertRedisPush(called);
+        });
 
-            strictEqual(called.connect, 0, "connect was called");
-            strictEqual(called.publish.length, 2, "publish count is not as expected");
+    });
 
-            const [ broadcast, targeted ] = called.publish;
+    it("should push and pushClient on a real Kafka producer with mocked IO", () => {
 
-            strictEqual(broadcast.channel, "message", "push channel is not as expected");
+        const called = {
+            "connect": 0,
+            "send": []
+        };
+        const server = _server(_kafkaProducer(called));
 
-            const broadcastMessage = JSON.parse(broadcast.message);
+        server.push("ping", "pong", false);
+        server.pushClient("client-1", "ping", "pong", false);
 
-            strictEqual(broadcastMessage.plugin, "plugin", "push plugin is not as expected");
-            strictEqual(broadcastMessage.command, "ping", "push command is not as expected");
-            strictEqual(broadcastMessage.data, "pong", "push data is not as expected");
+        return _wait().then(() => {
+            _assertKafkaPush(called);
+        });
 
-            strictEqual(targeted.channel, "client-1", "pushClient channel is not as expected");
+    });
 
-            const targetedMessage = JSON.parse(targeted.message);
+    it("should push and pushClient on a real Redis client with mocked IO", () => {
 
-            strictEqual(targetedMessage.plugin, "plugin", "pushClient plugin is not as expected");
-            strictEqual(targetedMessage.command, "ping", "pushClient command is not as expected");
-            strictEqual(targetedMessage.data, "pong", "pushClient data is not as expected");
+        const called = {
+            "connect": 0,
+            "publish": []
+        };
+        const server = _server(_redisClient(called));
 
+        server.push("ping", "pong", false);
+        server.pushClient("client-1", "ping", "pong", false);
+
+        return _wait().then(() => {
+            _assertRedisPush(called);
         });
 
     });
