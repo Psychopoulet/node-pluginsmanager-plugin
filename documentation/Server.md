@@ -78,6 +78,9 @@ server.push([executed command]);
 server.push([executed command], [data]);
 ```
 
+With a Kafka producer, "push" and "pushClient" send that JSON string on the topic "message" ("pushClient" sets the record key to the client id).
+With a Redis client, "push" publishes on the channel "message", and "pushClient" publishes on the channel named after the client id.
+
 ## Descriptor interactions
 
 > See [Descriptor sample](./Descriptor.json)

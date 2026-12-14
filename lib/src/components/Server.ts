@@ -47,6 +47,8 @@
     import type { OpenAPIV3_1 } from "openapi-types";
     import type { OpenApiDocument } from "express-openapi-validate";
     import type { Request as ExpressIncomingMessage } from "express";
+    import type { Producer } from "kafkajs";
+    import type { RedisClientType } from "redis";
     import type { Server as WebSocketServer, WebSocket } from "ws";
     import type { Server as SocketIOServer, Socket as SocketIOSocket } from "socket.io";
 
@@ -719,7 +721,12 @@ export default class Server<T extends tEventMap<T> = iEventsMinimal> extends Med
 
             const serverType = this._getServerType();
 
-            if (![ "WEBSOCKET", "SOCKETIO" ].includes(serverType)) {
+            if (![
+                "WEBSOCKET",
+                "SOCKETIO",
+                "KAFKA",
+                "REDIS"
+            ].includes(serverType)) {
                 return this;
             }
 
@@ -768,6 +775,29 @@ export default class Server<T extends tEventMap<T> = iEventsMinimal> extends Med
                         (sockets.emit as (event: string, ...args: unknown[]) => void)("message", result);
 
                     } break;
+
+                    case "KAFKA":
+
+                        (this._socketServer as Producer).send({
+                            "topic": "message",
+                            "messages": [
+                                {
+                                    "value": result
+                                }
+                            ]
+                        }).catch((err: Error): void => {
+                            this._log("error", err);
+                        });
+
+                    break;
+
+                    case "REDIS":
+
+                        (this._socketServer as RedisClientType).publish("message", result).catch((err: Error): void => {
+                            this._log("error", err);
+                        });
+
+                    break;
 
                     default:
                         // nothing to do here
@@ -857,7 +887,12 @@ export default class Server<T extends tEventMap<T> = iEventsMinimal> extends Med
 
             const serverType = this._getServerType();
 
-            if (![ "WEBSOCKET", "SOCKETIO" ].includes(serverType)) {
+            if (![
+                "WEBSOCKET",
+                "SOCKETIO",
+                "KAFKA",
+                "REDIS"
+            ].includes(serverType)) {
                 return this;
             }
 
@@ -917,6 +952,38 @@ export default class Server<T extends tEventMap<T> = iEventsMinimal> extends Med
                         }
 
                     } break;
+
+                    case "KAFKA":
+
+                        if (log) {
+                            this._log("info", "<= [PUSH|" + clientId + "] " + result);
+                        }
+
+                        (this._socketServer as Producer).send({
+                            "topic": "message",
+                            "messages": [
+                                {
+                                    "key": clientId,
+                                    "value": result
+                                }
+                            ]
+                        }).catch((err: Error): void => {
+                            this._log("error", err);
+                        });
+
+                    break;
+
+                    case "REDIS":
+
+                        if (log) {
+                            this._log("info", "<= [PUSH|" + clientId + "] " + result);
+                        }
+
+                        (this._socketServer as RedisClientType).publish(clientId, result).catch((err: Error): void => {
+                            this._log("error", err);
+                        });
+
+                    break;
 
                     default:
                         // nothing to do here
