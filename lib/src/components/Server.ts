@@ -34,7 +34,7 @@
     import SERVER_CODES from "../utils/serverCodes";
     import formateError from "../utils/server/formateError";
 
-    import getServerTypeFromServer from "../utils/server/getServerTypeFromServer";
+    import getServerTypeFromServer, { type tEventServer } from "../utils/server/getServerTypeFromServer";
     import getSocketIOVersionFromServer from "../utils/server/getSocketIOVersionFromServer";
 
 // types & interfaces
@@ -60,6 +60,8 @@
     import type { iOperationHandler } from "./Mediator";
 
     import type { iFormattedError } from "../utils/server/formateError";
+
+    export type { tEventServer };
 
     interface iPush {
         "id": string;
@@ -109,7 +111,7 @@ export default class Server<T extends tEventMap<T> = iEventsMinimal> extends Med
 
         // protected
 
-            protected _socketServer: WebSocketServer | SocketIOServer | SocketIOServerV2 | null;
+            protected _socketServer: tEventServer | null;
             protected _checkParameters: boolean;
             protected _checkResponse: boolean;
             protected _cors: boolean;
@@ -709,7 +711,7 @@ export default class Server<T extends tEventMap<T> = iEventsMinimal> extends Med
 
         }
 
-        public socketMiddleware (socketServer: WebSocketServer | SocketIOServer | SocketIOServerV2): void {
+        public socketMiddleware (socketServer: tEventServer): void {
             this._socketServer = socketServer;
         }
 

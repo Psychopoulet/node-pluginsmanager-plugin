@@ -1,16 +1,16 @@
 // types & interfaces
 
     // externals
-    import type { Server as WebSocketServer } from "ws";
     import type { Server as SocketIOServer } from "socket.io";
 
     // locals
 
     import type { Server as SocketIOServerV2 } from "../../../@types/socket.io-v2";
+    import type { tEventServer } from "./getServerTypeFromServer";
 
 // module
 
-export default function getServerTypeFromServer (server: WebSocketServer | SocketIOServer | SocketIOServerV2 | null | undefined): "NO_SERVER" | "V2" | "V3-V4" | "UNKNOWN" {
+export default function getServerTypeFromServer (server?: tEventServer | null): "NO_SERVER" | "V2" | "V3-V4" | "UNKNOWN" {
 
     if ("undefined" === typeof server || null === server) {
         return "NO_SERVER";

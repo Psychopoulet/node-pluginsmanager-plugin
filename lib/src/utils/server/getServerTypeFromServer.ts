@@ -1,8 +1,10 @@
 // types & interfaces
 
     // externals
-    import type { Server as WebSocketServer } from "ws";
+    import type { Producer } from "kafkajs";
+    import type { RedisClientType } from "redis";
     import type { Server as SocketIOServer } from "socket.io";
+    import type { Server as WebSocketServer } from "ws";
 
     // locals
 
@@ -10,7 +12,9 @@
 
 // module
 
-export default function getServerTypeFromServer (server: WebSocketServer | SocketIOServer | SocketIOServerV2 | null | undefined): "NO_SERVER" | "WEBSOCKET" | "SOCKETIO" | "UNKNOWN" {
+export type tEventServer = WebSocketServer | SocketIOServer | SocketIOServerV2 | Producer | RedisClientType;
+
+export default function getServerTypeFromServer (server?: tEventServer | null): "NO_SERVER" | "WEBSOCKET" | "SOCKETIO" | "UNKNOWN" {
 
     if ("undefined" === typeof server || null === server) {
         return "NO_SERVER";
