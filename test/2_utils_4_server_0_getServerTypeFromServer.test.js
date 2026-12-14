@@ -21,4 +21,30 @@ describe("utils / server / getServerTypeFromServer", () => {
 
     });
 
+    it("should return KAFKA when the server looks like a Kafka producer", () => {
+
+        strictEqual(getServerTypeFromServer.default({
+            "send": () => {
+                // nothing to do here
+            },
+            "sendBatch": () => {
+                // nothing to do here
+            }
+        }), "KAFKA", "generated data is not as expected");
+
+    });
+
+    it("should return REDIS when the server looks like a Redis client", () => {
+
+        strictEqual(getServerTypeFromServer.default({
+            "publish": () => {
+                // nothing to do here
+            },
+            "subscribe": () => {
+                // nothing to do here
+            }
+        }), "REDIS", "generated data is not as expected");
+
+    });
+
 });
