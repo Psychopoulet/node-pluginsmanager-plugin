@@ -60,6 +60,7 @@ describe("Orchestrator / load & destroy", () => {
                     "exports",
                     "files",
                     "packageManager",
+                    "overrides",
                     "keywords",
                     "homepage",
                     "bugs"

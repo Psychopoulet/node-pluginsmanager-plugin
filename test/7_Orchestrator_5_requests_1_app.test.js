@@ -70,7 +70,7 @@ describe("Orchestrator / request / app", () => {
     let runningServer = null;
     const orchestrator = new LocalOrchestrator(HERITED_OPTIONS);
 
-    before(() => {
+    beforeAll(() => {
 
         orchestrator.enableCheckParameters().enableCheckResponse();
 
@@ -108,7 +108,7 @@ describe("Orchestrator / request / app", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return orchestrator.release().then(() => {
             return orchestrator.destroy();

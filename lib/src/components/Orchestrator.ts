@@ -13,7 +13,7 @@
     import { checkObject } from "../checkers/TypeError/checkObject";
 
     import MediatorUser from "./MediatorUser";
-    import Server from "./Server";
+    import Server, { type tEventServer } from "./Server";
 
     import checkFile from "../utils/file/checkFile";
     import readJSONFile from "../utils/file/readJSONFile";
@@ -27,12 +27,8 @@
 
     import type { OpenApiDocument } from "express-openapi-validate";
     import type { OpenAPI } from "openapi-types";
-    import type { Server as SocketIOServer } from "socket.io";
-    import type { Server as WebSocketServer } from "ws";
 
     // locals
-
-    import type { Server as SocketIOServerV2 } from "../../@types/socket.io-v2";
 
     import type Mediator from "./Mediator";
     import type { tLogger, tEventMap, iEventsMinimal } from "./DescriptorUser";
@@ -62,7 +58,7 @@ export default class Orchestrator<T extends iEventsMinimal & tEventMap<T> = iEve
         // protected
 
             protected _Server: Server | null;
-            protected _socketServer: WebSocketServer | SocketIOServer | SocketIOServerV2 | null;
+            protected _socketServer: tEventServer | null;
             protected _checkParameters: boolean;
             protected _checkResponse: boolean;
 
@@ -341,7 +337,7 @@ export default class Orchestrator<T extends iEventsMinimal & tEventMap<T> = iEve
 
             }
 
-            public socketMiddleware (server: WebSocketServer | SocketIOServer): void {
+            public socketMiddleware (server: tEventServer): void {
 
                 if (!this.enabled) {
 

@@ -18,6 +18,8 @@ Expose the [Mediator](./Mediator.md)'s methods with the [Descriptor](./Descripto
 
 > If you does not need "push" data from clients, you can extends this class and re-write "socketMiddleware" method
 
+> The consumer creates and connects the WebSocket server, the Socket.IO server, the Kafka producer, or the Redis client, then passes that object to "socketMiddleware". This class does not open or initialize it.
+
 ## Code
 
 > Please note the fact that "init" and "release" method MUST NOT be re-written. Each child has its own init logic.
@@ -75,6 +77,9 @@ Or us the "push" method
 server.push([executed command]);
 server.push([executed command], [data]);
 ```
+
+With a Kafka producer, "push" and "pushClient" send that JSON string on the topic "message" ("pushClient" sets the record key to the client id).
+With a Redis client, "push" publishes on the channel "message", and "pushClient" publishes on the channel named after the client id.
 
 ## Descriptor interactions
 

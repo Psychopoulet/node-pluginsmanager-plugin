@@ -34,7 +34,7 @@ describe("Orchestrator / request / http", () => {
     let runningServer = null;
     const orchestrator = new LocalOrchestrator(HERITED_OPTIONS);
 
-    before(() => {
+    beforeAll(() => {
 
         orchestrator.disableCheckParameters().disableCheckResponse();
 
@@ -72,7 +72,7 @@ describe("Orchestrator / request / http", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return orchestrator.release().then(() => {
             return orchestrator.destroy();

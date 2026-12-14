@@ -75,11 +75,11 @@ describe("Server / edges", () => {
 
     const server = new HeritedServer();
 
-    before(() => {
+    beforeAll(() => {
         return server.init();
     });
 
-    after(() => {
+    afterAll(() => {
         return server.release();
     });
 

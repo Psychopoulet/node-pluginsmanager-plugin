@@ -41,7 +41,7 @@ describe("Orchestrator / checkDescriptor / body", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
         return orchestrator.destroy();
     });
 

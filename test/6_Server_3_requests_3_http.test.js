@@ -18,7 +18,7 @@ describe("Server / requests / http", () => {
     let runningServer = null;
     const server = new HeritedServer();
 
-    before(() => {
+    beforeAll(() => {
 
         server.enableCheckParameters().enableCheckResponse();
 
@@ -52,7 +52,7 @@ describe("Server / requests / http", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
 
         return server.release().then(() => {
 

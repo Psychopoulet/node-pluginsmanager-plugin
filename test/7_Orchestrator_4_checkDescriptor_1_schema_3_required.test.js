@@ -41,7 +41,7 @@ describe("Orchestrator / checkDescriptor / schema / required", () => {
 
     });
 
-    after(() => {
+    afterAll(() => {
         return orchestrator.destroy();
     });
 

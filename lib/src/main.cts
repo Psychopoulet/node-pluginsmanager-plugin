@@ -58,7 +58,7 @@
     import Mediator, { type iUrlAllowedParameters } from "./components/Mediator";
     import MediatorUser, { type iMediatorUserOptions } from "./components/MediatorUser";
     import Orchestrator, { type iOrchestratorOptions, type iEngines } from "./components/Orchestrator";
-    import Server, { type iClient } from "./components/Server";
+    import Server, { type iClient, type tEventServer } from "./components/Server";
 
     import ConflictError from "./components/errors/ConflictError";
     import LockedError from "./components/errors/LockedError";
@@ -70,7 +70,8 @@
     export type {
         tLogType, tLogger, iEventsMinimal,
         iUrlAllowedParameters,
-        iClient
+        iClient,
+        tEventServer
     };
 
     export {

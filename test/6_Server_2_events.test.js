@@ -17,7 +17,7 @@ describe("Server / events", () => {
     let descriptor = null;
     const mediator = new LocalMediator();
 
-    before(() => {
+    beforeAll(() => {
 
         return readJSONFile.default(join(__dirname, "utils", "DescriptorUser", "Descriptor.json")).then((data) => {
             descriptor = data;
