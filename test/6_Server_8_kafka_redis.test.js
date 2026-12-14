@@ -1,7 +1,7 @@
 // deps
 
     // natives
-    const { strictEqual } = require("node:assert");
+    const { ok, strictEqual } = require("node:assert");
     const { join } = require("node:path");
 
     // externals
@@ -13,7 +13,7 @@
 
 // const
 
-    (process, 0).env.KAFKAJS_NO_PARTITIONER_WARNING = "1";
+    (0, process).env.KAFKAJS_NO_PARTITIONER_WARNING = "1";
 
     const DESCRIPTOR = {
         "openapi": "3.0.2",
@@ -27,15 +27,32 @@
 
 // private
 
-    function _server (socketServer) {
+    function _server (socketServer, options) {
 
         const server = new LocalServer({
-            "descriptor": DESCRIPTOR
+            "descriptor": DESCRIPTOR,
+            ...options
         });
 
         server.socketMiddleware(socketServer);
 
         return server;
+
+    }
+
+    function _logs () {
+
+        const logs = [];
+
+        return {
+            logs,
+            "logger": (type, message) => {
+                logs.push({
+                    type,
+                    message
+                });
+            }
+        };
 
     }
 
@@ -252,6 +269,146 @@ describe("Server / kafka redis", () => {
 
         return _wait().then(() => {
             _assertRedisPush(called);
+        });
+
+    });
+
+    it("should log a Kafka send failure", () => {
+
+        const error = new Error("send failed");
+        const { logs, logger } = _logs();
+        const server = _server({
+            "send": () => {
+                return Promise.reject(error);
+            },
+            "sendBatch": () => {
+                return Promise.resolve();
+            }
+        }, {
+            logger
+        });
+
+        server.push("ping", "pong", false);
+
+        return _wait().then(() => {
+
+            strictEqual(logs.length, 1, "log count is not as expected");
+            strictEqual(logs[0].type, "error", "log type is not as expected");
+            strictEqual(logs[0].message, error, "log message is not as expected");
+
+        });
+
+    });
+
+    it("should log a Redis publish failure", () => {
+
+        const error = new Error("publish failed");
+        const { logs, logger } = _logs();
+        const server = _server({
+            "publish": () => {
+                return Promise.reject(error);
+            },
+            "subscribe": () => {
+                return Promise.resolve();
+            }
+        }, {
+            logger
+        });
+
+        server.push("ping", "pong", false);
+
+        return _wait().then(() => {
+
+            strictEqual(logs.length, 1, "log count is not as expected");
+            strictEqual(logs[0].type, "error", "log type is not as expected");
+            strictEqual(logs[0].message, error, "log message is not as expected");
+
+        });
+
+    });
+
+    it("should log when push cannot validate the descriptor", () => {
+
+        const { logs, logger } = _logs();
+        const server = new LocalServer({
+            logger
+        });
+
+        server.socketMiddleware({
+            "send": () => {
+                return Promise.resolve();
+            },
+            "sendBatch": () => {
+                return Promise.resolve();
+            }
+        });
+        server.push("ping", "pong", false);
+
+        return _wait().then(() => {
+
+            strictEqual(logs.length, 1, "log count is not as expected");
+            strictEqual(logs[0].type, "error", "log type is not as expected");
+            ok(logs[0].message instanceof TypeError, "log message is not a TypeError");
+            strictEqual(logs[0].message.message, "\"Descriptor\" is not an object", "log message is not as expected");
+
+        });
+
+    });
+
+    it("should log a Kafka pushClient send failure", () => {
+
+        const error = new Error("send failed");
+        const { logs, logger } = _logs();
+        const server = _server({
+            "send": () => {
+                return Promise.reject(error);
+            },
+            "sendBatch": () => {
+                return Promise.resolve();
+            }
+        }, {
+            logger
+        });
+
+        server.pushClient("client-1", "ping", "pong");
+
+        return _wait().then(() => {
+
+            strictEqual(logs.length, 2, "log count is not as expected");
+            strictEqual(logs[0].type, "info", "log type is not as expected");
+            ok(logs[0].message.startsWith("<= [PUSH|client-1] "), "log message is not as expected");
+            strictEqual(logs[1].type, "error", "log type is not as expected");
+            strictEqual(logs[1].message, error, "log message is not as expected");
+
+        });
+
+    });
+
+    it("should log a Redis pushClient publish failure", () => {
+
+        const error = new Error("publish failed");
+        const { logs, logger } = _logs();
+        const server = _server({
+            "publish": () => {
+                return Promise.reject(error);
+            },
+            "subscribe": () => {
+                return Promise.resolve();
+            }
+        }, {
+            logger
+        });
+
+        server.pushClient("client-1", "ping", "pong");
+
+        return _wait().then(() => {
+
+            strictEqual(logs.length, 2, "log count is not as expected");
+            strictEqual(logs[0].type, "info", "log type is not as expected");
+            ok(logs[0].message.startsWith("<= [PUSH|client-1] "), "log message is not as expected");
+            strictEqual(logs[1].type, "error", "log type is not as expected");
+            strictEqual(logs[1].message, error, "log message is not as expected");
+
         });
 
     });
